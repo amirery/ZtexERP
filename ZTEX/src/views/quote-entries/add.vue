@@ -5,11 +5,10 @@
         <div class="quote-entry-form-page__title">{{ dialogTitle || '新增报价单' }}</div>
         <div class="quote-entry-form-page__actions">
           <el-button @click="handleBackToList">返回列表</el-button>
-          <el-button @click="handlePrint">打印</el-button>
           <el-button type="primary" :loading="submitLoading" :disabled="isSubmitted()" @click="handleSubmit">保存</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmitButtonClick">
+          <!-- <el-button type="primary" :loading="submitLoading" @click="handleSubmitButtonClick">
             {{ getSubmitButtonText() }}
-          </el-button>
+          </el-button> -->
         </div>
       </div>
 
@@ -314,28 +313,11 @@
 <script>
 import quoteEntryFormPageMixin from './formPageMixin'
 
-const PRINT_STORAGE_KEY = 'quote-entry-print-payload'
-
 export default {
   name: 'QuoteEntryAddPage',
   mixins: [quoteEntryFormPageMixin],
   async created() {
     await this.loadInitialData()
-    this.initializeCreatePage()
-  },
-  methods: {
-    initializeCreatePage() {
-      this.resetDialog()
-      this.dialogTitle = '新增报价单'
-      this.viewMode = false
-      this.applyCurrentUserFields()
-      this.$set(this.form, '报价单号', this.generateQuoteNo())
-      this.details = [this.createDetailRow()]
-      this.refreshDetailTable()
-    },
-    handlePrint() {
-      this.$router.push({ name: 'QuoteEntryPrint' })
-    },
   }
 }
 </script>

@@ -19,9 +19,9 @@
         </div>
       </div>
 
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="108px">
+      <el-form ref="formRef" :key="formRenderKey" :model="form" :rules="rules" label-width="108px">
         <el-row :gutter="16">
-          <el-col v-for="field in formFields" :key="field.key" :xs="24" :sm="12" :lg="8">
+          <el-col v-for="field in formFields" :key="`${formRenderKey}-${field.key}`" :xs="24" :sm="12" :lg="8">
             <el-form-item :label="field.label" :prop="field.key">
               <el-input v-model.trim="form[field.key]" />
             </el-form-item>
@@ -40,6 +40,9 @@ export default {
   mixins: [priceApprovalDetailFormPageMixin],
   async created() {
     await this.initializeCreatePage()
+  },
+  mounted(){
+    console.log(this.form)
   }
 }
 </script>

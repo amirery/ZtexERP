@@ -1,8 +1,12 @@
 import {
   addPriceApprovalDetail,
   getPriceApprovalDetail,
+  listPriceApprovalDetails,
   updatePriceApprovalDetail
 } from '@/api/priceApprovalDetail'
+import { generatePriceBatch } from '@/utils/priceApprovalBatch'
+
+const PRICE_APPROVAL_PAGE_SIZE = 200
 
 export const FORM_FIELDS = [
   { key: '面料', label: '面料' },
@@ -34,7 +38,7 @@ function createEmptyForm() {
   return FORM_FIELDS.reduce((result, field) => {
     result[field.key] = ''
     return result
-  })
+  }, {})
 }
 
 export default {
@@ -43,6 +47,7 @@ export default {
       dialogTitle: '',
       loading: false,
       submitLoading: false,
+      formRenderKey: 0,
       formFields: FORM_FIELDS,
       form: createEmptyForm(),
       rules: {}
@@ -66,8 +71,12 @@ export default {
     handleBackToList() {
       this.$router.push('/price-approval-detail')
     },
+    refreshFormRenderKey() {
+      this.formRenderKey += 1
+    },
     resetForm() {
       this.form = createEmptyForm()
+      this.refreshFormRenderKey()
       this.$nextTick(() => {
         if (this.$refs.formRef) {
           this.$refs.formRef.clearValidate()
@@ -99,6 +108,7 @@ export default {
           return
         }
         this.form = this.normalizeDetail(result)
+        this.refreshFormRenderKey()
       } catch (error) {
         this.$message.error('加载明细失败')
         this.handleBackToList()
@@ -111,12 +121,16 @@ export default {
       this.submitLoading = true
       try {
         const entityId = this.getEntityId(this.form)
-        this.form['价格批次'] =1;
         const lastLoginSelection = JSON.parse(window.localStorage.getItem("ZTEX_LAST_LOGIN_SELECTION"))
         this.form['制单人'] = lastLoginSelection.userName
         if (entityId) {
           await updatePriceApprovalDetail(entityId, this.form)
         } else {
+          const result = await listPriceApprovalDetails({
+            pageNum: 1,
+            pageSize: PRICE_APPROVAL_PAGE_SIZE
+          })
+          this.form['价格批次'] = generatePriceBatch(result.list || [])
           await addPriceApprovalDetail(this.form)
         }
         this.$message.success('保存成功')

@@ -5,6 +5,7 @@
         <div class="quote-entry-form-page__title">{{ dialogTitle || '编辑报价单' }}</div>
         <div class="quote-entry-form-page__actions">
           <el-button @click="handleBackToList">返回列表</el-button>
+          <el-button type="primary"  @click="handleCreatePriceApprovalDetail">生成价格审批明细</el-button>
           <el-button type="primary" :loading="submitLoading" :disabled="isSubmitted()" @click="handleSubmit">保存</el-button>
           <el-button type="primary" :loading="submitLoading" @click="handleSubmitButtonClick">
             {{ getSubmitButtonText() }}
@@ -313,6 +314,10 @@
 
 <script>
 import quoteEntryFormPageMixin from './formPageMixin'
+import { addPriceApprovalDetail, listPriceApprovalDetails } from '@/api/priceApprovalDetail'
+import { generatePriceBatch, normalizeText } from '@/utils/priceApprovalBatch'
+
+const PRICE_APPROVAL_PAGE_SIZE = 200
 
 export default {
   name: 'QuoteEntryEditPage',
@@ -320,6 +325,99 @@ export default {
   async created() {
     await this.loadInitialData()
     await this.openPageForm(this.$route.params.id)
+  },
+  methods: {
+    buildPriceApprovalSourceDetails() {
+      return (this.details || [])
+        .map((item, index) => ({
+          index: index + 1,
+          source: item,
+          面料: normalizeText(item['面料要求']),
+          做工: normalizeText(item['做工要求']),
+          包装: normalizeText(item['包装要求']),
+          尺寸: normalizeText(item['产品规格'])
+        }))
+        .filter(item => item.面料 && item.做工 && item.包装 && item.尺寸)
+    },
+    findDuplicatePriceApprovalDetails(sourceDetails, existingRows) {
+      return sourceDetails.filter(detail => (
+        (existingRows || []).some(row => (
+          normalizeText(row['面料']) === detail.面料 &&
+          normalizeText(row['做工']) === detail.做工 &&
+          normalizeText(row['包装']) === detail.包装
+        ))
+      ))
+    },
+    buildDuplicateConfirmMessage(duplicateDetails) {
+      const previewText = duplicateDetails
+        .slice(0, 5)
+        .map(item => `明细${item.index}：面料=${item.面料}，做工=${item.做工}，包装=${item.包装}`)
+        .join('<br/>')
+      const extraText = duplicateDetails.length > 5
+        ? `<br/>另有 ${duplicateDetails.length - 5} 条重复明细未展开。`
+        : ''
+      return `已存在相同面料/做工/包装的价格审批明细，是否重新生成？<br/><br/>${previewText}${extraText}`
+    },
+    buildPriceApprovalPayload(detail, priceBatch) {
+      const source = detail.source || {}
+      return {
+        价格批次: priceBatch,
+        面料: detail.面料,
+        做工: detail.做工,
+        包装: detail.包装,
+        尺寸: detail.尺寸,
+        报价单号: normalizeText(this.form['报价单号']),
+        产品编号: normalizeText(source['产品编号']),
+        客户产品编号: normalizeText(source['客户商品编号']),
+        客户简称: normalizeText(this.form['客户简称']),
+        产品中文名称: normalizeText(source['产品名称']),
+        产品规格: detail.尺寸,
+        颜色: normalizeText(source['颜色']),
+        提交: 0
+      }
+    },
+    async handleCreatePriceApprovalDetail() {
+      const sourceDetails = this.buildPriceApprovalSourceDetails()
+      if (!this.details || this.details.length === 0) {
+        this.$message.warning('报价单明细为空，无法生成价格审批明细')
+        return
+      }
+      if (sourceDetails.length === 0) {
+        this.$message.warning('未找到包含面料要求、做工要求、包装要求、产品规格的明细，无法生成价格审批明细')
+        return
+      }
+
+      try {
+        const result = await listPriceApprovalDetails({
+          pageNum: 1,
+          pageSize: PRICE_APPROVAL_PAGE_SIZE
+        })
+        const existingRows = result.list || []
+        const duplicateDetails = this.findDuplicatePriceApprovalDetails(sourceDetails, existingRows)
+
+        if (duplicateDetails.length > 0) {
+          await this.$confirm(this.buildDuplicateConfirmMessage(duplicateDetails), '提示', {
+            type: 'warning',
+            dangerouslyUseHTMLString: true,
+            confirmButtonText: '重新生成',
+            cancelButtonText: '取消'
+          })
+        }
+
+        const priceBatch = generatePriceBatch(existingRows)
+        for (const detail of sourceDetails) {
+          await addPriceApprovalDetail(this.buildPriceApprovalPayload(detail, priceBatch))
+        }
+
+        this.$message.success(`已生成 ${sourceDetails.length} 条价格审批明细，价格批次：${priceBatch}`)
+      } catch (error) {
+        if (error === 'cancel' || error === 'close') {
+          this.$message.info('已取消生成价格审批明细')
+          return
+        }
+        this.$message.error('生成价格审批明细失败')
+      }
+    }
   }
 }
 </script>

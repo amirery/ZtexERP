@@ -8,6 +8,7 @@
     "build": "vue-cli-service build"
   },
   "dependencies": {
+    "@vue/composition-api": "^1.7.2",
     "axios": "1.7.2",
     "core-js": "3.37.1",
     "element-ui": "2.15.14",
