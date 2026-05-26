@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.approvaltask.mapper.ApprovalTaskMapper">
+
+    <select id="findByDocument" resultType="map">
+        SELECT *
+        FROM [dbo].[签审任务列表]
+        WHERE [单据名称] = #{documentName}
+          AND [单据号码] = #{documentNo}
+          AND ([已删除] IS NULL OR [已删除] != 1)
+        ORDER BY [申请日期] DESC, [任务ID] DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO [dbo].[签审任务列表] (
+            [任务ID], [单据名称], [实体表名], [单据主键], [单据号码], [订单号], [金额], [签审摘要], [签审级别],
+            [申请日期], [申请人], [当前主审人], [是否已审], [签审日期], [签审签名], [签审结论], [签审意见],
+            [已删除], [提交], [备注], [完成], [选择], [币别], [更新时间], [服务器地区], [数量], [客户简称]
+        ) VALUES (
+            #{entity.任务ID}, #{entity.单据名称}, #{entity.实体表名}, #{entity.单据主键}, #{entity.单据号码}, #{entity.订单号}, #{entity.金额,jdbcType=DECIMAL}, #{entity.签审摘要}, #{entity.签审级别,jdbcType=INTEGER},
+            #{entity.申请日期,jdbcType=TIMESTAMP}, #{entity.申请人}, #{entity.当前主审人}, #{entity.是否已审,jdbcType=BIT}, #{entity.签审日期,jdbcType=TIMESTAMP}, #{entity.签审签名}, #{entity.签审结论}, #{entity.签审意见,jdbcType=LONGVARCHAR},
+            #{entity.已删除,jdbcType=BIT}, #{entity.提交,jdbcType=BIT}, #{entity.备注}, #{entity.完成,jdbcType=BIT}, #{entity.选择,jdbcType=BIT}, #{entity.币别}, #{entity.更新时间,jdbcType=TIMESTAMP}, #{entity.服务器地区}, #{entity.数量,jdbcType=DOUBLE}, #{entity.客户简称}
+        )
+    </insert>
+
+    <update id="updateByTaskId">
+        UPDATE [dbo].[签审任务列表]
+        SET
+            [单据名称] = #{entity.单据名称},
+            [实体表名] = #{entity.实体表名},
+            [单据主键] = #{entity.单据主键},
+            [单据号码] = #{entity.单据号码},
+            [订单号] = #{entity.订单号},
+            [金额] = #{entity.金额,jdbcType=DECIMAL},
+            [签审摘要] = #{entity.签审摘要},
+            [签审级别] = #{entity.签审级别,jdbcType=INTEGER},
+            [申请日期] = #{entity.申请日期,jdbcType=TIMESTAMP},
+            [申请人] = #{entity.申请人},
+            [当前主审人] = #{entity.当前主审人},
+            [是否已审] = #{entity.是否已审,jdbcType=BIT},
+            [签审日期] = #{entity.签审日期,jdbcType=TIMESTAMP},
+            [签审签名] = #{entity.签审签名},
+            [签审结论] = #{entity.签审结论},
+            [签审意见] = #{entity.签审意见,jdbcType=LONGVARCHAR},
+            [已删除] = #{entity.已删除,jdbcType=BIT},
+            [提交] = #{entity.提交,jdbcType=BIT},
+            [备注] = #{entity.备注},
+            [完成] = #{entity.完成,jdbcType=BIT},
+            [选择] = #{entity.选择,jdbcType=BIT},
+            [币别] = #{entity.币别},
+            [更新时间] = #{entity.更新时间,jdbcType=TIMESTAMP},
+            [服务器地区] = #{entity.服务器地区},
+            [数量] = #{entity.数量,jdbcType=DOUBLE},
+            [客户简称] = #{entity.客户简称}
+        WHERE [任务ID] = #{taskId}
+    </update>
+
+</mapper>

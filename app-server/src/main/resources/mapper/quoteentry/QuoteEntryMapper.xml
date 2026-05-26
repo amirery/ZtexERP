@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.quoteentry.mapper.QuoteEntryMapper">
+
+    <sql id="HeaderColumns">
+        *
+    </sql>
+
+    <sql id="DetailColumns">
+        *
+    </sql>
+
+    <sql id="ListColumns">
+        Hdr.[ID] AS [BjdID],
+        Hdr.[ID],
+        Hdr.[报价单号],
+        Hdr.[日期],
+        Hdr.[国别],
+        Hdr.[客户编号],
+        Hdr.[客户简称],
+        Hdr.[客户名称],
+        Hdr.[客户联系人],
+        Hdr.[客户地址],
+        Hdr.[客户传真],
+        Hdr.[电子邮件],
+        Hdr.[外币币别],
+        Hdr.[折人民币汇率],
+        Hdr.[录入员],
+        Hdr.[本公司名称],
+        Hdr.[价格条款],
+        Hdr.[起运港口],
+        Hdr.[目的港口],
+        Hdr.[部门编号],
+        Hdr.[部门名称],
+        Hdr.[业务员编号],
+        Hdr.[业务员名称],
+        Hdr.[打印],
+        Hdr.[提交],
+        Hdr.[签审状态],
+        Hdr.[使用人员],
+        Hdr.[备注],
+        Dtl.[ID] AS [DetailID],
+        Dtl.[序号],
+        Dtl.[客户商品编号],
+        Dtl.[产品编号],
+        Dtl.[类别],
+        Dtl.[产品类别],
+        Dtl.[花型名称],
+        Dtl.[花型英文名称],
+        Dtl.[产品规格],
+        Dtl.[面料要求],
+        Dtl.[做工要求],
+        Dtl.[包装要求],
+        Dtl.[价格条件],
+        Dtl.[产品单价],
+        Dtl.[含佣],
+        Dtl.[报价人],
+        Dtl.[报价有效期],
+        Dtl.[起订量],
+        Dtl.[颜色],
+        Dtl.[产品名称]
+    </sql>
+
+    <sql id="ListFromWhere">
+        FROM [dbo].[报价单] Hdr
+        LEFT JOIN [dbo].[报价单明细] Dtl
+            ON Dtl.[报价单号] = Hdr.[报价单号]
+        <where>
+            <if test="query != null and query.departmentName != null and query.departmentName != ''">
+                AND Hdr.[部门名称] LIKE '%' + #{query.departmentName} + '%'
+            </if>
+            <if test="query != null and query.country != null and query.country != ''">
+                AND Hdr.[国别] LIKE '%' + #{query.country} + '%'
+            </if>
+            <if test="query != null and query.dateStart != null and query.dateStart != ''">
+                AND Hdr.[日期] &gt;= CONVERT(datetime, #{query.dateStart} + ' 00:00:00')
+            </if>
+            <if test="query != null and query.dateEnd != null and query.dateEnd != ''">
+                AND Hdr.[日期] &lt; DATEADD(day, 1, CONVERT(datetime, #{query.dateEnd} + ' 00:00:00'))
+            </if>
+            <if test="query != null and query.customerShortName != null and query.customerShortName != ''">
+                AND Hdr.[客户简称] LIKE '%' + #{query.customerShortName} + '%'
+            </if>
+            <if test="query != null and query.productCategory != null and query.productCategory != ''">
+                AND Dtl.[产品类别] LIKE '%' + #{query.productCategory} + '%'
+            </if>
+            <if test="query != null and query.productName != null and query.productName != ''">
+                AND Dtl.[产品名称] LIKE '%' + #{query.productName} + '%'
+            </if>
+            <if test="query != null and query.viewableOwnerNames != null and query.viewableOwnerNames.size() > 0 and !query.viewableOwnerNames.contains('所有人员')">
+                AND Hdr.[业务员名称] IN
+                <foreach collection="query.viewableOwnerNames" item="ownerName" open="(" separator="," close=")">
+                    #{ownerName}
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="findHeaderById" resultType="map">
+        SELECT <include refid="HeaderColumns"/>
+        FROM [dbo].[报价单]
+        WHERE [ID] = #{id}
+    </select>
+
+    <select id="findHeaderByQuoteNo" resultType="map">
+        SELECT <include refid="HeaderColumns"/>
+        FROM [dbo].[报价单]
+        WHERE [报价单号] = #{quoteNo}
+    </select>
+
+    <select id="findMaxQuoteNoByPrefix" resultType="string">
+        SELECT MAX([报价单号])
+        FROM [dbo].[报价单] WITH (UPDLOCK, HOLDLOCK)
+        WHERE [报价单号] LIKE #{prefix} + '%'
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        <include refid="ListFromWhere"/>
+    </select>
+
+    <select id="findHeaderPage" resultType="map">
+        SELECT *
+        FROM (
+            SELECT
+                <include refid="ListColumns"/>,
+                ROW_NUMBER() OVER (ORDER BY Hdr.[ID] DESC, Dtl.[ID] ASC) AS row_num
+            <include refid="ListFromWhere"/>
+        ) AS paged
+        WHERE row_num &gt; #{offset}
+          AND row_num &lt;= (#{offset} + #{pageSize})
+        ORDER BY [BjdID] DESC, [DetailID] ASC
+    </select>
+
+    <select id="findExpandedPage" resultType="map">
+        SELECT *
+        FROM (
+            SELECT
+                <include refid="ListColumns"/>,
+                ROW_NUMBER() OVER (ORDER BY Hdr.[ID] DESC, Dtl.[ID] ASC) AS row_num
+            <include refid="ListFromWhere"/>
+        ) AS paged
+        WHERE row_num &gt; #{offset}
+          AND row_num &lt;= (#{offset} + #{pageSize})
+        ORDER BY [BjdID] DESC, [DetailID] ASC
+    </select>
+
+    <select id="findExpandedList" resultType="map">
+        SELECT
+            <include refid="ListColumns"/>
+        <include refid="ListFromWhere"/>
+        ORDER BY Hdr.[ID] DESC, Dtl.[ID] ASC
+    </select>
+
+    <select id="findDetailsByQuoteNo" resultType="map">
+        SELECT <include refid="DetailColumns"/>
+        FROM [dbo].[报价单明细]
+        WHERE [报价单号] = #{quoteNo}
+        ORDER BY [ID] ASC
+    </select>
+
+    <insert id="insertHeader">
+        INSERT INTO [dbo].[报价单] (
+            [报价单号], [日期], [国别], [客户编号], [客户简称], [客户名称], [客户联系人], [客户地址], [客户传真],
+            [电子邮件], [外币币别], [折人民币汇率], [录入员], [价格条款], [起运港口], [目的港口], [本公司名称], [部门编号], [部门名称], [业务员编号], [业务员名称],
+            [打印], [提交], [签审状态], [使用人员], [备注]
+        ) VALUES (
+            #{entity.报价单号}, #{entity.日期}, #{entity.国别}, #{entity.客户编号}, #{entity.客户简称}, #{entity.客户名称}, #{entity.客户联系人}, #{entity.客户地址}, #{entity.客户传真},
+            #{entity.电子邮件}, #{entity.外币币别}, #{entity.折人民币汇率,jdbcType=DOUBLE}, #{entity.录入员}, #{entity.价格条款}, #{entity.起运港口}, #{entity.目的港口}, #{entity.本公司名称}, #{entity.部门编号}, #{entity.部门名称}, #{entity.业务员编号}, #{entity.业务员名称},
+            #{entity.打印}, #{entity.提交}, #{entity.签审状态}, #{entity.使用人员}, #{entity.备注}
+        )
+        <selectKey keyProperty="entity.ID" resultType="int" order="AFTER">
+            SELECT CAST(SCOPE_IDENTITY() AS INT) AS ID
+        </selectKey>
+    </insert>
+
+    <update id="updateHeaderById">
+        UPDATE [dbo].[报价单]
+        SET
+            [报价单号] = #{entity.报价单号},
+            [日期] = #{entity.日期},
+            [国别] = #{entity.国别},
+            [客户编号] = #{entity.客户编号},
+            [客户简称] = #{entity.客户简称},
+            [客户名称] = #{entity.客户名称},
+            [客户联系人] = #{entity.客户联系人},
+            [客户地址] = #{entity.客户地址},
+            [客户传真] = #{entity.客户传真},
+            [电子邮件] = #{entity.电子邮件},
+            [外币币别] = #{entity.外币币别},
+            [折人民币汇率] = #{entity.折人民币汇率,jdbcType=DOUBLE},
+            [录入员] = #{entity.录入员},
+            [价格条款] = #{entity.价格条款},
+            [起运港口] = #{entity.起运港口},
+            [目的港口] = #{entity.目的港口},
+            [本公司名称] = #{entity.本公司名称},
+            [部门编号] = #{entity.部门编号},
+            [部门名称] = #{entity.部门名称},
+            [业务员编号] = #{entity.业务员编号},
+            [业务员名称] = #{entity.业务员名称},
+            [打印] = #{entity.打印},
+            [提交] = #{entity.提交},
+            [签审状态] = #{entity.签审状态},
+            [使用人员] = #{entity.使用人员},
+            [备注] = #{entity.备注}
+        WHERE [ID] = #{id}
+    </update>
+
+    <delete id="deleteHeaderById">
+        DELETE FROM [dbo].[报价单]
+        WHERE [ID] = #{id}
+    </delete>
+
+    <delete id="deleteDetailsByQuoteNo">
+        DELETE FROM [dbo].[报价单明细]
+        WHERE [报价单号] = #{quoteNo}
+    </delete>
+
+    <insert id="insertDetail">
+        INSERT INTO [dbo].[报价单明细] (
+            [报价单号], [序号], [客户商品编号], [产品编号], [类别], [产品类别], [花型名称], [花型英文名称], [产品规格],
+            [面料要求], [做工要求], [包装要求], [价格条件], [产品单价], [含佣], [报价人], [报价有效期], [起订量], [参考图片], [颜色], [产品名称]
+        ) VALUES (
+            #{entity.报价单号}, #{entity.序号}, #{entity.客户商品编号}, #{entity.产品编号}, #{entity.类别}, #{entity.产品类别}, #{entity.花型名称}, #{entity.花型英文名称}, #{entity.产品规格},
+            #{entity.面料要求}, #{entity.做工要求}, #{entity.包装要求}, #{entity.价格条件}, #{entity.产品单价,jdbcType=DOUBLE}, #{entity.含佣,jdbcType=DOUBLE}, #{entity.报价人}, #{entity.报价有效期}, #{entity.起订量,jdbcType=DOUBLE}, #{entity.参考图片}, #{entity.颜色}, #{entity.产品名称}
+        )
+    </insert>
+
+</mapper>

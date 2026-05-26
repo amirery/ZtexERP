@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.userdatapermission.mapper.UserDataPermissionMapper">
+
+    <resultMap id="UserDataPermissionResultMap" type="com.example.app.modules.userdatapermission.domain.UserDataPermissionEntity">
+        <id property="id" column="ID"/>
+        <result property="name" column="姓名"/>
+        <result property="masterTableName" column="主表表名"/>
+        <result property="masterTableAlias" column="主表别名"/>
+        <result property="editTargets" column="编辑对象"/>
+        <result property="viewTargets" column="查看对象"/>
+        <result property="allowApprove" column="允许审批"/>
+    </resultMap>
+
+    <sql id="UserDataPermissionColumns">
+        [姓名], [主表表名], [主表别名], [编辑对象], [查看对象], [允许审批], [ID]
+    </sql>
+
+    <sql id="UserDataPermissionWhere">
+        <where>
+            <if test="query != null and query.name != null and query.name != ''">
+                AND [姓名] LIKE '%' + #{query.name} + '%'
+            </if>
+            <if test="query != null and query.masterTableName != null and query.masterTableName != ''">
+                AND [主表表名] LIKE '%' + #{query.masterTableName} + '%'
+            </if>
+            <if test="query != null and query.masterTableAlias != null and query.masterTableAlias != ''">
+                AND [主表别名] LIKE '%' + #{query.masterTableAlias} + '%'
+            </if>
+            <if test="query != null and query.allowApprove != null">
+                AND [允许审批] = #{query.allowApprove}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultMap="UserDataPermissionResultMap">
+        SELECT <include refid="UserDataPermissionColumns"/>
+        FROM [dbo].[用户数据权限表]
+        WHERE [ID] = #{id}
+    </select>
+
+    <select id="findByNameAndTableName" resultMap="UserDataPermissionResultMap">
+        SELECT <include refid="UserDataPermissionColumns"/>
+        FROM [dbo].[用户数据权限表]
+        WHERE [姓名] = #{name}
+          AND [主表表名] = #{masterTableName}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM [dbo].[用户数据权限表]
+        <include refid="UserDataPermissionWhere"/>
+    </select>
+
+    <select id="findPage" resultMap="UserDataPermissionResultMap">
+        SELECT [姓名], [主表表名], [主表别名], [编辑对象], [查看对象], [允许审批], [ID]
+        FROM (
+            SELECT
+                <include refid="UserDataPermissionColumns"/>,
+                ROW_NUMBER() OVER (ORDER BY [ID] DESC) AS row_num
+            FROM [dbo].[用户数据权限表]
+            <include refid="UserDataPermissionWhere"/>
+        ) AS paged
+        WHERE row_num &gt; #{offset}
+          AND row_num &lt;= (#{offset} + #{pageSize})
+        ORDER BY [ID] DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="ID">
+        INSERT INTO [dbo].[用户数据权限表] (
+            [姓名], [主表表名], [主表别名], [编辑对象], [查看对象], [允许审批]
+        ) VALUES (
+            #{name}, #{masterTableName}, #{masterTableAlias}, #{editTargets}, #{viewTargets}, #{allowApprove}
+        )
+    </insert>
+
+    <update id="updateById">
+        UPDATE [dbo].[用户数据权限表]
+        SET
+            [姓名] = #{entity.name},
+            [主表表名] = #{entity.masterTableName},
+            [主表别名] = #{entity.masterTableAlias},
+            [编辑对象] = #{entity.editTargets},
+            [查看对象] = #{entity.viewTargets},
+            [允许审批] = #{entity.allowApprove}
+        WHERE [ID] = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM [dbo].[用户数据权限表]
+        WHERE [ID] = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.messagecenter.mapper.MessageCenterMapper">
+
+    <select id="findById" resultType="map">
+        SELECT *
+        FROM [dbo].[S_消息中心]
+        WHERE [ID] = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO [dbo].[S_消息中心] (
+            [收信人], [消息内容], [消息类型], [发信人], [发送时间], [是否已读], [读取时间], [单据名称], [单据号码], [消息备注]
+        ) VALUES (
+            #{entity.收信人}, #{entity.消息内容}, #{entity.消息类型}, #{entity.发信人}, #{entity.发送时间,jdbcType=TIMESTAMP}, #{entity.是否已读,jdbcType=BIT}, #{entity.读取时间,jdbcType=TIMESTAMP}, #{entity.单据名称}, #{entity.单据号码}, #{entity.消息备注}
+        )
+        <selectKey keyProperty="entity.ID" resultType="int" order="AFTER">
+            SELECT CAST(SCOPE_IDENTITY() AS INT) AS ID
+        </selectKey>
+    </insert>
+
+    <update id="updateById">
+        UPDATE [dbo].[S_消息中心]
+        SET
+            [收信人] = #{entity.收信人},
+            [消息内容] = #{entity.消息内容},
+            [消息类型] = #{entity.消息类型},
+            [发信人] = #{entity.发信人},
+            [发送时间] = #{entity.发送时间,jdbcType=TIMESTAMP},
+            [是否已读] = #{entity.是否已读,jdbcType=BIT},
+            [读取时间] = #{entity.读取时间,jdbcType=TIMESTAMP},
+            [单据名称] = #{entity.单据名称},
+            [单据号码] = #{entity.单据号码},
+            [消息备注] = #{entity.消息备注}
+        WHERE [ID] = #{id}
+    </update>
+
+</mapper>

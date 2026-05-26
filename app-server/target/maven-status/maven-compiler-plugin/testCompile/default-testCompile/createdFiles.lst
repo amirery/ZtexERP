@@ -1,0 +1,10 @@
+com\example\app\modules\auth\service\impl\AuthServiceImplTest.class
+com\example\app\modules\department\controller\DepartmentControllerTest.class
+com\example\app\common\security\CustomPasswordCodecTest.class
+com\example\app\modules\userdatapermission\service\impl\UserDataPermissionServiceImplTest.class
+com\example\app\common\security\RequestHeaderCurrentUserServiceTest.class
+com\example\app\modules\auth\controller\AuthControllerTest.class
+com\example\app\modules\exportcontract\service\impl\ExportContractServiceImplTest.class
+com\example\app\AppServerApplicationTests.class
+com\example\app\modules\suppliersurvey\service\impl\SupplierSurveyServiceImplTest.class
+com\example\app\modules\user\controller\UserControllerTest.class

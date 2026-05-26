@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.department.mapper.DepartmentMapper">
+
+    <resultMap id="DepartmentResultMap" type="com.example.app.modules.department.domain.DepartmentEntity">
+        <id property="id" column="ID"/>
+        <result property="departmentCode" column="部门编号"/>
+        <result property="departmentName" column="部门名称"/>
+        <result property="englishName" column="英文名称"/>
+        <result property="chineseAddress" column="中文地址"/>
+        <result property="englishAddress" column="英文地址"/>
+        <result property="manager" column="部门经理"/>
+    </resultMap>
+
+    <sql id="DepartmentColumns">
+        [部门编号], [部门名称], [英文名称],
+        [中文地址], [英文地址], [部门经理], [ID]
+    </sql>
+
+    <sql id="DepartmentWhere">
+        <where>
+            <if test="query != null and query.departmentCode != null and query.departmentCode != ''">
+                AND [部门编号] = #{query.departmentCode}
+            </if>
+            <if test="query != null and query.departmentName != null and query.departmentName != ''">
+                AND [部门名称] LIKE '%' + #{query.departmentName} + '%'
+            </if>
+        </where>
+    </sql>
+
+    <select id="findByCode" resultMap="DepartmentResultMap">
+        SELECT <include refid="DepartmentColumns"/>
+        FROM [dbo].[部门表]
+        WHERE [部门编号] = #{departmentCode}
+    </select>
+
+    <select id="findByName" resultMap="DepartmentResultMap">
+        SELECT <include refid="DepartmentColumns"/>
+        FROM [dbo].[部门表]
+        WHERE [部门名称] = #{departmentName}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM [dbo].[部门表]
+        <include refid="DepartmentWhere"/>
+    </select>
+
+    <select id="findPage" resultMap="DepartmentResultMap">
+        SELECT [部门编号], [部门名称], [英文名称], [中文地址], [英文地址], [部门经理], [ID]
+        FROM (
+            SELECT
+                <include refid="DepartmentColumns"/>,
+                ROW_NUMBER() OVER (ORDER BY [ID] DESC) AS row_num
+            FROM [dbo].[部门表]
+            <include refid="DepartmentWhere"/>
+        ) AS paged
+        WHERE row_num &gt; #{offset}
+          AND row_num &lt;= (#{offset} + #{pageSize})
+        ORDER BY [ID] DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO [dbo].[部门表] (
+            [部门编号], [部门名称], [英文名称],
+            [中文地址], [英文地址], [部门经理]
+        ) VALUES (
+            #{departmentCode}, #{departmentName}, #{englishName},
+            #{chineseAddress}, #{englishAddress}, #{manager}
+        )
+    </insert>
+
+    <update id="updateByCode">
+        UPDATE [dbo].[部门表]
+        SET
+            [部门编号] = #{entity.departmentCode},
+            [部门名称] = #{entity.departmentName},
+            [英文名称] = #{entity.englishName},
+            [中文地址] = #{entity.chineseAddress},
+            [英文地址] = #{entity.englishAddress},
+            [部门经理] = #{entity.manager}
+        WHERE [部门编号] = #{oldDepartmentCode}
+    </update>
+
+    <delete id="deleteByCode">
+        DELETE FROM [dbo].[部门表]
+        WHERE [部门编号] = #{departmentCode}
+    </delete>
+
+</mapper>

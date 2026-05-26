@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.viewformat.mapper.ViewFormatMapper">
+
+    <select id="findByUserAndViewName" resultType="map">
+        SELECT [BindUser], [ViewName], [FldName], [BandIndex], [ColIndex], [ColCaption], [ColWidth], [ColVisible], [ID]
+        FROM [dbo].[ViewFormat]
+        WHERE [BindUser] = #{bindUser}
+          AND [ViewName] = #{viewName}
+        ORDER BY [ColIndex] ASC, [FldName] ASC
+    </select>
+
+    <update id="updateByPrimaryKey">
+        UPDATE [dbo].[ViewFormat]
+        SET [BandIndex] = #{entity.BandIndex},
+            [ColIndex] = #{entity.ColIndex},
+            [ColCaption] = #{entity.ColCaption},
+            [ColWidth] = #{entity.ColWidth},
+            [ColVisible] = #{entity.ColVisible}
+        WHERE [BindUser] = #{entity.BindUser}
+          AND [ViewName] = #{entity.ViewName}
+          AND [FldName] = #{entity.FldName}
+    </update>
+
+    <insert id="insert">
+        INSERT INTO [dbo].[ViewFormat] (
+            [BindUser], [ViewName], [FldName], [BandIndex], [ColIndex], [ColCaption], [ColWidth], [ColVisible]
+        ) VALUES (
+            #{entity.BindUser}, #{entity.ViewName}, #{entity.FldName}, #{entity.BandIndex}, #{entity.ColIndex},
+            #{entity.ColCaption}, #{entity.ColWidth}, #{entity.ColVisible}
+        )
+    </insert>
+
+    <delete id="deleteUnsupportedFields">
+        DELETE FROM [dbo].[ViewFormat]
+        WHERE [BindUser] = #{bindUser}
+          AND [ViewName] = #{viewName}
+          <if test="fldNames != null and fldNames.size() > 0">
+              AND [FldName] NOT IN
+              <foreach collection="fldNames" item="fldName" open="(" separator="," close=")">
+                  #{fldName}
+              </foreach>
+          </if>
+    </delete>
+
+</mapper>

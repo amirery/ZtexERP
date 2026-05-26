@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.customerdevelopmenttrack.mapper.CustomerDevelopmentTrackMapper">
+
+    <resultMap id="CustomerDevelopmentTrackResultMap" type="com.example.app.modules.customerdevelopmenttrack.domain.CustomerDevelopmentTrackEntity">
+        <id property="id" column="ID"/>
+        <result property="customerId" column="客户ID"/>
+        <result property="customerShortName" column="客户简称"/>
+        <result property="customerName" column="客户名称"/>
+        <result property="customerCountry" column="客户国家"/>
+        <result property="recordDate" column="日期"/>
+        <result property="customerAddress" column="客户地址"/>
+        <result property="salesperson" column="业务员"/>
+        <result property="customerSource" column="客户来源"/>
+        <result property="customerContact" column="客户联系人"/>
+        <result property="customerPhone" column="客户电话"/>
+        <result property="wechatOrEmail" column="邮箱微信"/>
+        <result property="salesScale" column="客户销售规模"/>
+        <result property="salesPlatform" column="客户销售平台"/>
+        <result property="customerStatus" column="客户状态"/>
+        <result property="intendedProduct" column="意向产品"/>
+        <result property="firstVisitTime" column="首次拜访时间"/>
+        <result property="firstContactDescription" column="客户首次接触描述"/>
+        <result property="quotationStatus" column="报价情况"/>
+        <result property="sampleStatus" column="样品情况"/>
+        <result property="secondFollowUpRecord" column="二次回访记录"/>
+        <result property="secondFollowUpTime" column="二次回访时间"/>
+        <result property="thirdFollowUpRecord" column="三次回访记录"/>
+        <result property="thirdFollowUpTime" column="三次回访时间"/>
+        <result property="dealDifficulty" column="成交难点"/>
+        <result property="trackingRemark" column="跟踪备注"/>
+        <result property="printed" column="打印"/>
+        <result property="submitted" column="提交"/>
+        <result property="approvalStatus" column="签审状态"/>
+        <result property="departmentName" column="部门名称"/>
+        <result property="salespersonName" column="业务员名称"/>
+        <result property="completed" column="完成"/>
+    </resultMap>
+
+    <sql id="BaseTableName">[dbo].[客户开发跟踪记录表]</sql>
+
+    <sql id="BaseSelectColumns">
+        [客户ID], [客户简称], [客户名称], [客户国家], [日期],
+        [客户地址], [业务员], [客户来源], [客户联系人], [客户电话],
+        [邮箱微信], [客户销售规模], [客户销售平台], [客户状态], [意向产品],
+        [首次拜访时间], [客户首次接触描述], [报价情况], [样品情况], [二次回访记录],
+        [二次回访时间], [三次回访记录], [三次回访时间], [成交难点], [跟踪备注],
+        [打印], [提交], [签审状态], [部门名称], [业务员名称], [ID], [完成]
+    </sql>
+
+    <sql id="BaseWhere">
+        <where>
+            <if test="query != null and query.customerId != null and query.customerId != ''">
+                AND [客户ID] LIKE '%' + #{query.customerId} + '%'
+            </if>
+            <if test="query != null and query.customerShortName != null and query.customerShortName != ''">
+                AND [客户简称] LIKE '%' + #{query.customerShortName} + '%'
+            </if>
+            <if test="query != null and query.customerName != null and query.customerName != ''">
+                AND [客户名称] LIKE '%' + #{query.customerName} + '%'
+            </if>
+            <if test="query != null and query.salesperson != null and query.salesperson != ''">
+                AND [业务员] LIKE '%' + #{query.salesperson} + '%'
+            </if>
+            <if test="query != null and query.customerStatus != null and query.customerStatus != ''">
+                AND [客户状态] LIKE '%' + #{query.customerStatus} + '%'
+            </if>
+            <if test="query != null and query.completed != null">
+                AND [完成] = #{query.completed}
+            </if>
+            <if test="query != null and query.viewableOwnerNames != null and query.viewableOwnerNames.size() > 0 and !query.viewableOwnerNames.contains('所有人员')">
+                AND [业务员名称] IN
+                <foreach collection="query.viewableOwnerNames" item="ownerName" open="(" separator="," close=")">
+                    #{ownerName}
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultMap="CustomerDevelopmentTrackResultMap">
+        SELECT <include refid="BaseSelectColumns"/>
+        FROM <include refid="BaseTableName"/>
+        WHERE [ID] = #{id}
+    </select>
+
+    <select id="findByCustomerId" resultMap="CustomerDevelopmentTrackResultMap">
+        SELECT <include refid="BaseSelectColumns"/>
+        FROM <include refid="BaseTableName"/>
+        WHERE [客户ID] = #{customerId}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM <include refid="BaseTableName"/>
+        <include refid="BaseWhere"/>
+    </select>
+
+    <select id="findPage" resultMap="CustomerDevelopmentTrackResultMap">
+        SELECT *
+        FROM (
+            SELECT
+                <include refid="BaseSelectColumns"/>,
+                ROW_NUMBER() OVER (ORDER BY [ID] DESC) AS row_num
+            FROM <include refid="BaseTableName"/>
+            <include refid="BaseWhere"/>
+        ) AS paged
+        WHERE row_num &gt; #{offset}
+          AND row_num &lt;= (#{offset} + #{pageSize})
+        ORDER BY [ID] DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="ID">
+        INSERT INTO <include refid="BaseTableName"/> (
+            [客户ID], [客户简称], [客户名称], [客户国家], [日期],
+            [客户地址], [业务员], [客户来源], [客户联系人], [客户电话],
+            [邮箱微信], [客户销售规模], [客户销售平台], [客户状态], [意向产品],
+            [首次拜访时间], [客户首次接触描述], [报价情况], [样品情况], [二次回访记录],
+            [二次回访时间], [三次回访记录], [三次回访时间], [成交难点], [跟踪备注],
+            [打印], [提交], [签审状态], [部门名称], [业务员名称], [完成]
+        ) VALUES (
+            #{customerId}, #{customerShortName}, #{customerName}, #{customerCountry}, #{recordDate},
+            #{customerAddress}, #{salesperson}, #{customerSource}, #{customerContact}, #{customerPhone},
+            #{wechatOrEmail}, #{salesScale}, #{salesPlatform}, #{customerStatus}, #{intendedProduct},
+            #{firstVisitTime}, #{firstContactDescription}, #{quotationStatus}, #{sampleStatus}, #{secondFollowUpRecord},
+            #{secondFollowUpTime}, #{thirdFollowUpRecord}, #{thirdFollowUpTime}, #{dealDifficulty}, #{trackingRemark},
+            #{printed}, #{submitted}, #{approvalStatus}, #{departmentName}, #{salespersonName}, #{completed}
+        )
+    </insert>
+
+    <update id="updateById">
+        UPDATE <include refid="BaseTableName"/>
+        SET
+            [客户ID] = #{entity.customerId},
+            [客户简称] = #{entity.customerShortName},
+            [客户名称] = #{entity.customerName},
+            [客户国家] = #{entity.customerCountry},
+            [日期] = #{entity.recordDate},
+            [客户地址] = #{entity.customerAddress},
+            [业务员] = #{entity.salesperson},
+            [客户来源] = #{entity.customerSource},
+            [客户联系人] = #{entity.customerContact},
+            [客户电话] = #{entity.customerPhone},
+            [邮箱微信] = #{entity.wechatOrEmail},
+            [客户销售规模] = #{entity.salesScale},
+            [客户销售平台] = #{entity.salesPlatform},
+            [客户状态] = #{entity.customerStatus},
+            [意向产品] = #{entity.intendedProduct},
+            [首次拜访时间] = #{entity.firstVisitTime},
+            [客户首次接触描述] = #{entity.firstContactDescription},
+            [报价情况] = #{entity.quotationStatus},
+            [样品情况] = #{entity.sampleStatus},
+            [二次回访记录] = #{entity.secondFollowUpRecord},
+            [二次回访时间] = #{entity.secondFollowUpTime},
+            [三次回访记录] = #{entity.thirdFollowUpRecord},
+            [三次回访时间] = #{entity.thirdFollowUpTime},
+            [成交难点] = #{entity.dealDifficulty},
+            [跟踪备注] = #{entity.trackingRemark},
+            [打印] = #{entity.printed},
+            [提交] = #{entity.submitted},
+            [签审状态] = #{entity.approvalStatus},
+            [部门名称] = #{entity.departmentName},
+            [业务员名称] = #{entity.salespersonName},
+            [完成] = #{entity.completed}
+        WHERE [ID] = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM <include refid="BaseTableName"/>
+        WHERE [ID] = #{id}
+    </delete>
+
+</mapper>

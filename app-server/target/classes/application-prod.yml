@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    url: jdbc:sqlserver://115.239.172.254:1433;databaseName=ZTEXtemp;encrypt=false;trustServerCertificate=true;sslProtocol=TLSv1
+    username: sa
+    password: ztex884821

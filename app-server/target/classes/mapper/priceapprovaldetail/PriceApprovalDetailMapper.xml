@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.priceapprovaldetail.mapper.PriceApprovalDetailMapper">
+
+    <sql id="TableName">[dbo].[价格审批表明细]</sql>
+
+    <sql id="Columns">
+        *
+    </sql>
+
+    <sql id="WhereClause">
+        <where>
+            <if test="query != null and query.priceBatch != null and query.priceBatch != ''">
+                AND [价格批次] LIKE '%' + #{query.priceBatch} + '%'
+            </if>
+            <if test="query != null and query.customerShortName != null and query.customerShortName != ''">
+                AND [客户简称] LIKE '%' + #{query.customerShortName} + '%'
+            </if>
+            <if test="query != null and query.productNo != null and query.productNo != ''">
+                AND [产品编号] LIKE '%' + #{query.productNo} + '%'
+            </if>
+            <if test="query != null and query.creatorName != null and query.creatorName != ''">
+                AND [制单人] LIKE '%' + #{query.creatorName} + '%'
+            </if>
+            <if test="query != null and query.approvalStatus != null and query.approvalStatus != ''">
+                AND [签审状态] = #{query.approvalStatus}
+            </if>
+            <if test="query != null and query.viewableOwnerNames != null and query.viewableOwnerNames.size() > 0 and !query.viewableOwnerNames.contains('所有人员')">
+                AND [制单人] IN
+                <foreach collection="query.viewableOwnerNames" item="ownerName" open="(" separator="," close=")">
+                    #{ownerName}
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultType="map">
+        SELECT <include refid="Columns"/>
+        FROM <include refid="TableName"/>
+        WHERE [ID] = #{id}
+    </select>
+
+    <select id="findByUuid" resultType="map">
+        SELECT <include refid="Columns"/>
+        FROM <include refid="TableName"/>
+        WHERE [uuid] = #{uuid}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM <include refid="TableName"/>
+        <include refid="WhereClause"/>
+    </select>
+
+    <select id="findPage" resultType="map">
+        SELECT *
+        FROM (
+            SELECT
+                <include refid="Columns"/>,
+                ROW_NUMBER() OVER (ORDER BY [ID] DESC) AS row_num
+            FROM <include refid="TableName"/>
+            <include refid="WhereClause"/>
+        ) AS paged
+        WHERE row_num &gt; #{offset}
+          AND row_num &lt;= (#{offset} + #{pageSize})
+        ORDER BY [ID] DESC
+    </select>
+
+    <select id="findList" resultType="map">
+        SELECT <include refid="Columns"/>
+        FROM <include refid="TableName"/>
+        <include refid="WhereClause"/>
+        ORDER BY [ID] DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO <include refid="TableName"/> (
+            [价格批次], [序号], [选择], [客户简称], [产品编号], [客户产品编号], [产品英文名称], [产品中文名称], [产品规格],
+            [颜色], [单位], [币别], [单价], [备注], [签审状态], [制单人], [新建日期], [更新日期], [更新人], [可编辑人],
+            [历史价格], [uuid], [面料], [做工], [包装], [尺寸], [门幅], [胚布], [缩率], [染费], [防水], [覆膜], [面料价格],
+            [用料], [腰], [扣], [铁/铅线/流], [挂钩], [洗标], [袋子], [彩卡], [纸箱], [产品做工], [利润], [报价], [报价单号], [提交]
+        ) VALUES (
+            #{entity.价格批次}, #{entity.序号}, #{entity.选择}, #{entity.客户简称}, #{entity.产品编号}, #{entity.客户产品编号}, #{entity.产品英文名称}, #{entity.产品中文名称}, #{entity.产品规格},
+            #{entity.颜色}, #{entity.单位}, #{entity.币别}, #{entity.单价,jdbcType=DECIMAL}, #{entity.备注}, #{entity.签审状态}, #{entity.制单人}, #{entity.新建日期}, #{entity.更新日期}, #{entity.更新人}, #{entity.可编辑人},
+            #{entity.历史价格,jdbcType=LONGVARCHAR}, #{entity.uuid}, #{entity.面料}, #{entity.做工}, #{entity.包装}, #{entity.尺寸}, #{entity.门幅}, #{entity.胚布}, #{entity.缩率}, #{entity.染费}, #{entity.防水}, #{entity.覆膜}, #{entity.面料价格},
+            #{entity.用料}, #{entity.腰}, #{entity.扣}, #{entity.铁/铅线/流}, #{entity.挂钩}, #{entity.洗标}, #{entity.袋子}, #{entity.彩卡}, #{entity.纸箱}, #{entity.产品做工}, #{entity.利润}, #{entity.报价}, #{entity.报价单号}, #{entity.提交}
+        )
+        <selectKey keyProperty="entity.ID" resultType="int" order="AFTER">
+            SELECT CAST(SCOPE_IDENTITY() AS INT) AS ID
+        </selectKey>
+    </insert>
+
+    <update id="updateById">
+        UPDATE <include refid="TableName"/>
+        SET
+            [价格批次] = #{entity.价格批次},
+            [序号] = #{entity.序号},
+            [选择] = #{entity.选择},
+            [客户简称] = #{entity.客户简称},
+            [产品编号] = #{entity.产品编号},
+            [客户产品编号] = #{entity.客户产品编号},
+            [产品英文名称] = #{entity.产品英文名称},
+            [产品中文名称] = #{entity.产品中文名称},
+            [产品规格] = #{entity.产品规格},
+            [颜色] = #{entity.颜色},
+            [单位] = #{entity.单位},
+            [币别] = #{entity.币别},
+            [单价] = #{entity.单价,jdbcType=DECIMAL},
+            [备注] = #{entity.备注},
+            [签审状态] = #{entity.签审状态},
+            [制单人] = #{entity.制单人},
+            [新建日期] = #{entity.新建日期},
+            [更新日期] = #{entity.更新日期},
+            [更新人] = #{entity.更新人},
+            [可编辑人] = #{entity.可编辑人},
+            [历史价格] = #{entity.历史价格,jdbcType=LONGVARCHAR},
+            [uuid] = #{entity.uuid},
+            [面料] = #{entity.面料},
+            [做工] = #{entity.做工},
+            [包装] = #{entity.包装},
+            [尺寸] = #{entity.尺寸},
+            [门幅] = #{entity.门幅},
+            [胚布] = #{entity.胚布},
+            [缩率] = #{entity.缩率},
+            [染费] = #{entity.染费},
+            [防水] = #{entity.防水},
+            [覆膜] = #{entity.覆膜},
+            [面料价格] = #{entity.面料价格},
+            [用料] = #{entity.用料},
+            [腰] = #{entity.腰},
+            [扣] = #{entity.扣},
+            [铁/铅线/流] = #{entity.铁/铅线/流},
+            [挂钩] = #{entity.挂钩},
+            [洗标] = #{entity.洗标},
+            [袋子] = #{entity.袋子},
+            [彩卡] = #{entity.彩卡},
+            [纸箱] = #{entity.纸箱},
+            [产品做工] = #{entity.产品做工},
+            [利润] = #{entity.利润},
+            [报价] = #{entity.报价},
+            [报价单号] = #{entity.报价单号},
+            [提交] = #{entity.提交}
+        WHERE [ID] = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM <include refid="TableName"/>
+        WHERE [ID] = #{id}
+    </delete>
+
+</mapper>

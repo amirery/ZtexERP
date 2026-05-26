@@ -1,0 +1,10 @@
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\AppServerApplicationTests.java
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\common\security\CustomPasswordCodecTest.java
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\common\security\RequestHeaderCurrentUserServiceTest.java
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\modules\auth\controller\AuthControllerTest.java
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\modules\auth\service\impl\AuthServiceImplTest.java
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\modules\department\controller\DepartmentControllerTest.java
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\modules\exportcontract\service\impl\ExportContractServiceImplTest.java
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\modules\suppliersurvey\service\impl\SupplierSurveyServiceImplTest.java
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\modules\user\controller\UserControllerTest.java
+E:\sl\ZtexERP\app-server\src\test\java\com\example\app\modules\userdatapermission\service\impl\UserDataPermissionServiceImplTest.java

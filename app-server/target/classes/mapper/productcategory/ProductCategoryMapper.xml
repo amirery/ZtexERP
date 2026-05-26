@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.productcategory.mapper.ProductCategoryMapper">
+
+    <select id="findAll" resultType="map">
+        SELECT
+            [类别编号],
+            [类别名称],
+            [是否自定义],
+            [使用部门],
+            [一级],
+            [二级],
+            [三级],
+            [四级],
+            [五级],
+            [六级],
+            [七级],
+            [八级],
+            [九级],
+            [ID]
+        FROM [dbo].[产品类别]
+        <where>
+            <if test="categoryCode != null and categoryCode != ''">
+                AND CAST([类别编号] AS varchar(50)) = #{categoryCode}
+            </if>
+            <if test="categoryName != null and categoryName != ''">
+                AND [类别名称] LIKE '%' + #{categoryName} + '%'
+            </if>
+            <if test="level1 != null and level1 != ''">
+                AND [一级] LIKE '%' + #{level1} + '%'
+            </if>
+            <if test="level2 != null and level2 != ''">
+                AND [二级] LIKE '%' + #{level2} + '%'
+            </if>
+            <if test="level3 != null and level3 != ''">
+                AND [三级] LIKE '%' + #{level3} + '%'
+            </if>
+        </where>
+        ORDER BY [ID] ASC
+    </select>
+
+</mapper>

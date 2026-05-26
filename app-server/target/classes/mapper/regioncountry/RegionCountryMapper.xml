@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.regioncountry.mapper.RegionCountryMapper">
+
+    <resultMap id="RegionCountryResultMap" type="com.example.app.modules.regioncountry.domain.RegionCountryEntity">
+        <id property="id" column="ID"/>
+        <result property="code" column="编码"/>
+        <result property="englishName" column="英文名"/>
+        <result property="otherName" column="其他"/>
+        <result property="type" column="类型"/>
+        <result property="isChina" column="IsChina"/>
+        <result property="isCity" column="IsCity"/>
+        <result property="selected" column="Sel"/>
+    </resultMap>
+
+    <select id="findAllCountries" resultMap="RegionCountryResultMap">
+        SELECT [编码], [英文名], [其他], [类型], [IsChina], [IsCity], [Sel], [ID]
+        FROM [dbo].[F_地区国别]
+        ORDER BY [英文名]
+    </select>
+
+</mapper>

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.app.modules.user.mapper.UserMapper">
+
+    <resultMap id="UserResultMap" type="com.example.app.modules.user.domain.UserEntity">
+        <id property="id" column="ID"/>
+        <result property="code" column="编号"/>
+        <result property="name" column="姓名"/>
+        <result property="englishName" column="英文名"/>
+        <result property="gender" column="性别"/>
+        <result property="departmentCode" column="部门编号"/>
+        <result property="departmentName" column="部门名称"/>
+        <result property="departmentEnglishName" column="部门英文名"/>
+        <result property="emailAddress" column="邮箱地址"/>
+        <result property="userType" column="人员类型"/>
+        <result property="customerList" column="客户列表"/>
+        <result property="position" column="岗位"/>
+        <result property="duty" column="职务"/>
+        <result property="admin" column="管理员"/>
+        <result property="approvalManager" column="审批经理"/>
+        <result property="menuPermission" column="菜单权限"/>
+        <result property="buttonPermission" column="按钮权限"/>
+        <result property="productPermission" column="产品属性权限"/>
+        <result property="password" column="密码"/>
+        <result property="passwordDate" column="密码日期"/>
+        <result property="phone" column="电话"/>
+        <result property="fax" column="传真"/>
+        <result property="email" column="EMAIL"/>
+        <result property="useUsers" column="使用人员"/>
+        <result property="sortNo" column="序号"/>
+        <result property="editTargets" column="编辑对象"/>
+        <result property="company" column="所属公司"/>
+        <result property="viewTargets" column="查看对象"/>
+        <result property="leader" column="上级领导"/>
+        <result property="status" column="状态"/>
+        <result property="factory" column="所属工厂"/>
+        <result property="updatedTime" column="更新时间"/>
+    </resultMap>
+
+    <sql id="UserColumns">
+        [编号], [姓名], [英文名], [性别], [部门编号], [部门名称], [部门英文名], [邮箱地址], [人员类型],
+        [客户列表], [岗位], [职务], [管理员], [审批经理], [菜单权限], [按钮权限], [产品属性权限], [密码],
+        [密码日期], [电话], [传真], [EMAIL], [使用人员], [序号], [编辑对象], [所属公司], [查看对象],
+        [上级领导], [状态], [ID], [所属工厂], [更新时间]
+    </sql>
+
+    <sql id="UserWhere">
+        <where>
+            <if test="query != null and query.code != null and query.code != ''">
+                AND [编号] = #{query.code}
+            </if>
+            <if test="query != null and query.name != null and query.name != ''">
+                AND [姓名] LIKE '%' + #{query.name} + '%'
+            </if>
+            <if test="query != null and query.departmentName != null and query.departmentName != ''">
+                AND [部门名称] = #{query.departmentName}
+            </if>
+            <if test="query != null and query.status != null and query.status != ''">
+                AND [状态] = #{query.status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findByName" resultMap="UserResultMap">
+        SELECT <include refid="UserColumns"/>
+        FROM [dbo].[用户表]
+        WHERE [姓名] = #{name}
+    </select>
+
+    <select id="findByCode" resultMap="UserResultMap">
+        SELECT <include refid="UserColumns"/>
+        FROM [dbo].[用户表]
+        WHERE [编号] = #{code}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM [dbo].[用户表]
+        <include refid="UserWhere"/>
+    </select>
+
+    <select id="findPage" resultMap="UserResultMap">
+        SELECT <include refid="UserColumns"/>
+        FROM (
+            SELECT
+                <include refid="UserColumns"/>,
+                ROW_NUMBER() OVER (ORDER BY [ID] DESC) AS row_num
+            FROM [dbo].[用户表]
+            <include refid="UserWhere"/>
+        ) AS paged
+        WHERE row_num &gt; #{offset}
+          AND row_num &lt;= (#{offset} + #{pageSize})
+        ORDER BY [ID] DESC
+    </select>
+
+    <select id="findAllNames" resultType="string">
+        SELECT [姓名]
+        FROM [dbo].[用户表]
+        WHERE [姓名] IS NOT NULL
+          AND LTRIM(RTRIM([姓名])) &lt;&gt; ''
+        ORDER BY [姓名]
+    </select>
+
+    <select id="findAllCompanies" resultType="string">
+        SELECT DISTINCT [简称]
+        FROM [dbo].[公司名称]
+        WHERE [简称] IS NOT NULL
+          AND LTRIM(RTRIM([简称])) &lt;&gt; ''
+        ORDER BY [简称]
+    </select>
+
+    <insert id="insert">
+        INSERT INTO [dbo].[用户表] (
+            [编号], [姓名], [英文名], [性别], [部门编号], [部门名称], [部门英文名], [邮箱地址], [人员类型],
+            [客户列表], [岗位], [职务], [管理员], [审批经理], [菜单权限], [按钮权限], [产品属性权限], [密码],
+            [密码日期], [电话], [传真], [EMAIL], [使用人员], [序号], [编辑对象], [所属公司], [查看对象],
+            [上级领导], [状态], [所属工厂], [更新时间]
+        ) VALUES (
+            #{code, jdbcType=VARCHAR},
+            #{name, jdbcType=VARCHAR},
+            #{englishName, jdbcType=VARCHAR},
+            #{gender, jdbcType=BIT},
+            #{departmentCode, jdbcType=VARCHAR},
+            #{departmentName, jdbcType=VARCHAR},
+            #{departmentEnglishName, jdbcType=VARCHAR},
+            #{emailAddress, jdbcType=VARCHAR},
+            #{userType, jdbcType=VARCHAR},
+            #{customerList, jdbcType=LONGVARCHAR},
+            #{position, jdbcType=VARCHAR},
+            #{duty, jdbcType=VARCHAR},
+            #{admin, jdbcType=BIT},
+            #{approvalManager, jdbcType=VARCHAR},
+            #{menuPermission, jdbcType=LONGVARCHAR},
+            #{buttonPermission, jdbcType=VARCHAR},
+            #{productPermission, jdbcType=LONGVARCHAR},
+            #{password, jdbcType=VARCHAR},
+            #{passwordDate, jdbcType=TIMESTAMP},
+            #{phone, jdbcType=VARCHAR},
+            #{fax, jdbcType=VARCHAR},
+            #{email, jdbcType=VARCHAR},
+            #{useUsers, jdbcType=LONGVARCHAR},
+            #{sortNo, jdbcType=INTEGER},
+            #{editTargets, jdbcType=LONGVARCHAR},
+            #{company, jdbcType=VARCHAR},
+            #{viewTargets, jdbcType=LONGVARCHAR},
+            #{leader, jdbcType=VARCHAR},
+            #{status, jdbcType=VARCHAR},
+            #{factory, jdbcType=VARCHAR},
+            #{updatedTime, jdbcType=TIMESTAMP}
+        )
+    </insert>
+
+    <update id="updateByName">
+        UPDATE [dbo].[用户表]
+        SET
+            [编号] = #{entity.code, jdbcType=VARCHAR},
+            [姓名] = #{entity.name, jdbcType=VARCHAR},
+            [英文名] = #{entity.englishName, jdbcType=VARCHAR},
+            [性别] = #{entity.gender, jdbcType=BIT},
+            [部门编号] = #{entity.departmentCode, jdbcType=VARCHAR},
+            [部门名称] = #{entity.departmentName, jdbcType=VARCHAR},
+            [部门英文名] = #{entity.departmentEnglishName, jdbcType=VARCHAR},
+            [邮箱地址] = #{entity.emailAddress, jdbcType=VARCHAR},
+            [人员类型] = #{entity.userType, jdbcType=VARCHAR},
+            [客户列表] = #{entity.customerList, jdbcType=LONGVARCHAR},
+            [岗位] = #{entity.position, jdbcType=VARCHAR},
+            [职务] = #{entity.duty, jdbcType=VARCHAR},
+            [管理员] = #{entity.admin, jdbcType=BIT},
+            [审批经理] = #{entity.approvalManager, jdbcType=VARCHAR},
+            [菜单权限] = #{entity.menuPermission, jdbcType=LONGVARCHAR},
+            [按钮权限] = #{entity.buttonPermission, jdbcType=VARCHAR},
+            [产品属性权限] = #{entity.productPermission, jdbcType=LONGVARCHAR},
+            [密码] = #{entity.password, jdbcType=VARCHAR},
+            [密码日期] = #{entity.passwordDate, jdbcType=TIMESTAMP},
+            [电话] = #{entity.phone, jdbcType=VARCHAR},
+            [传真] = #{entity.fax, jdbcType=VARCHAR},
+            [EMAIL] = #{entity.email, jdbcType=VARCHAR},
+            [使用人员] = #{entity.useUsers, jdbcType=LONGVARCHAR},
+            [序号] = #{entity.sortNo, jdbcType=INTEGER},
+            [编辑对象] = #{entity.editTargets, jdbcType=LONGVARCHAR},
+            [所属公司] = #{entity.company, jdbcType=VARCHAR},
+            [查看对象] = #{entity.viewTargets, jdbcType=LONGVARCHAR},
+            [上级领导] = #{entity.leader, jdbcType=VARCHAR},
+            [状态] = #{entity.status, jdbcType=VARCHAR},
+            [所属工厂] = #{entity.factory, jdbcType=VARCHAR},
+            [更新时间] = #{entity.updatedTime, jdbcType=TIMESTAMP}
+        WHERE [姓名] = #{oldName, jdbcType=VARCHAR}
+    </update>
+
+    <delete id="deleteByName">
+        DELETE FROM [dbo].[用户表]
+        WHERE [姓名] = #{name}
+    </delete>
+
+</mapper>
