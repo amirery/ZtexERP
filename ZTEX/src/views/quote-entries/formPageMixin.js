@@ -806,7 +806,7 @@ export default {
         subject: this.getDefaultSubmitApprovalSubject(),
         remark: ''
       }
-      this.submitApprovalVisible = true
+      this.submitApprovalVisible = truegetDefaultSubmitApprovalSubject
     },
     async handleSubmitApprovalConfirm() {
       await this.$refs.formRef.validate()

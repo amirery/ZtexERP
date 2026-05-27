@@ -5,17 +5,10 @@
         <div class="price-approval-detail-form-page__title">{{ dialogTitle || '编辑明细' }}</div>
         <div class="price-approval-detail-form-page__actions">
           <el-button @click="handleBackToList">返回列表</el-button>
-          <el-button
-            v-for="action in extraActions"
-            :key="action.key"
-            :type="action.type || 'default'"
-            :plain="action.plain"
-            :loading="action.loading"
-            @click="action.onClick"
-          >
-            {{ action.label }}
-          </el-button>
           <el-button type="primary" :loading="submitLoading" @click="submitForm">保存</el-button>
+          <el-button type="primary" :loading="submitLoading" @click="handleSubmitButtonClick">
+            {{ getSubmitButtonText() }}
+          </el-button>
         </div>
       </div>
 
@@ -28,6 +21,50 @@
           </el-col>
         </el-row>
       </el-form>
+
+      <el-dialog
+        title="单据提交"
+        :visible.sync="submitApprovalVisible"
+        width="760px"
+        top="8vh"
+        @close="handleSubmitApprovalCancel"
+      >
+        <div class="submit-approval">
+          <div class="submit-approval__users">
+            <div class="submit-approval__label">提交对象</div>
+            <div class="submit-approval__user-panel" v-loading="userLoading">
+              <el-checkbox-group v-model="submitApprovalForm.selectedUsers">
+                <div
+                  v-for="(item, index) in users"
+                  :key="index"
+                  class="submit-approval__user-item"
+                >
+                  <el-checkbox :label="getUserDisplayName(item)">{{ getUserDisplayName(item) }}</el-checkbox>
+                </div>
+              </el-checkbox-group>
+            </div>
+          </div>
+
+          <div class="submit-approval__content">
+            <el-form :model="submitApprovalForm" label-width="72px">
+              <el-form-item label="审批领导">
+                <el-input v-model.trim="submitApprovalForm.approvalLeader" disabled />
+              </el-form-item>
+              <el-form-item label="主题">
+                <el-input v-model.trim="submitApprovalForm.subject" />
+              </el-form-item>
+              <el-form-item label="备注">
+                <el-input v-model.trim="submitApprovalForm.remark" type="textarea" :rows="6" />
+              </el-form-item>
+            </el-form>
+          </div>
+        </div>
+
+        <div slot="footer">
+          <el-button @click="handleSubmitApprovalCancel">取消</el-button>
+          <el-button type="primary" :loading="submitLoading" @click="handleSubmitApprovalConfirm">确认提交</el-button>
+        </div>
+      </el-dialog>
     </div>
   </section>
 </template>
@@ -68,5 +105,41 @@ export default {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.submit-approval {
+  display: flex;
+  gap: 16px;
+  min-height: 420px;
+}
+
+.submit-approval__users {
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.submit-approval__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.submit-approval__label {
+  margin-bottom: 8px;
+  color: #606266;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.submit-approval__user-panel {
+  height: 380px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.submit-approval__user-item + .submit-approval__user-item {
+  margin-top: 8px;
 }
 </style>

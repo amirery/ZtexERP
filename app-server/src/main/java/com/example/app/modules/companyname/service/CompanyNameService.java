@@ -5,5 +5,6 @@ import java.util.Map;
 
 public interface CompanyNameService {
 
-    List<Map<String, Object>> list();
+    List<Map<String, Object>> list(Map<String, Object> params);
+
 }

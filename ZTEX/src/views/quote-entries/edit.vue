@@ -5,6 +5,7 @@
         <div class="quote-entry-form-page__title">{{ dialogTitle || '编辑报价单' }}</div>
         <div class="quote-entry-form-page__actions">
           <el-button @click="handleBackToList">返回列表</el-button>
+          <el-button type="primary" @click="handlePrint">打印</el-button>
           <el-button type="primary"  @click="handleCreatePriceApprovalDetail">生成价格审批明细</el-button>
           <el-button type="primary" :loading="submitLoading" :disabled="isSubmitted()" @click="handleSubmit">保存</el-button>
           <el-button type="primary" :loading="submitLoading" @click="handleSubmitButtonClick">
@@ -417,6 +418,15 @@ export default {
         }
         this.$message.error('生成价格审批明细失败')
       }
+    },
+    handlePrint() {
+      this.$router.push({
+        name: 'QuoteEntryPrint',
+        params: {
+          id: this.$route.params.id,
+          companyName: this.form['本公司名称']
+        }
+      })
     }
   }
 }

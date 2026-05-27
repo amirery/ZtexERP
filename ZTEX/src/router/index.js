@@ -77,6 +77,12 @@ const routes = [
             name: 'QuoteEntryEdit',
             component: () => import('@/views/quote-entries/edit.vue'),
             meta: { title: '编辑报价单', hidden: true }
+          },
+          {
+            path: '/quote-entries/:id/print',
+            name: 'QuoteEntryPrint',
+            component: () => import('@/views/quote-entries/print.vue'),
+            meta: { title: '打印报价单', hidden: true }
           }
         ]
       },
